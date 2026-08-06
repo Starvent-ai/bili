@@ -205,12 +205,15 @@ CREATE TABLE IF NOT EXISTS open_tab_unit_sessions (
 CREATE INDEX IF NOT EXISTS idx_tx_created ON transactions(created_at);
 CREATE INDEX IF NOT EXISTS idx_tx_shift ON transactions(shift_id);
 CREATE INDEX IF NOT EXISTS idx_tx_customer ON transactions(customer_id);
-CREATE INDEX IF NOT EXISTS idx_tx_tab ON transactions(tab_id);
 CREATE INDEX IF NOT EXISTS idx_cafe_order_unit ON cafe_order_items(unit_id);
-CREATE INDEX IF NOT EXISTS idx_cafe_order_tab ON cafe_order_items(tab_id);
 CREATE INDEX IF NOT EXISTS idx_ledger_entries_customer ON ledger_entries(customer_id);
 CREATE INDEX IF NOT EXISTS idx_open_tabs_status ON open_tabs(status);
 CREATE INDEX IF NOT EXISTS idx_open_tab_sessions_tab ON open_tab_unit_sessions(tab_id);
+-- NOTE: indexes on transactions(tab_id) and cafe_order_items(tab_id) are
+-- created in db/index.ts AFTER the tab_id migration below runs, not here —
+-- on a database created by an earlier app version, transactions/cafe_order_items
+-- already exist without tab_id, and CREATE INDEX on a nonexistent column
+-- fails immediately (unlike CREATE TABLE IF NOT EXISTS, which just no-ops).
 
 -- ===== Expenses (حسابداری → هزینه‌ها) =====
 CREATE TABLE IF NOT EXISTS expenses (

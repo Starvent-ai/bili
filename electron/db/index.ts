@@ -42,6 +42,12 @@ ensureColumn('units', 'linked_tab_id', 'linked_tab_id INTEGER');
 ensureColumn('transactions', 'tab_id', 'tab_id INTEGER');
 ensureColumn('cafe_order_items', 'tab_id', 'tab_id INTEGER');
 
+// These two indexes reference tab_id, which the migration above may have
+// just added to a pre-existing table — must run after ensureColumn, never
+// inside schema.sql's unconditional exec (see note in schema.sql).
+db.exec('CREATE INDEX IF NOT EXISTS idx_tx_tab ON transactions(tab_id)');
+db.exec('CREATE INDEX IF NOT EXISTS idx_cafe_order_tab ON cafe_order_items(tab_id)');
+
 function nowIso() {
   return new Date().toISOString();
 }
